@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface AgenceRepository extends JpaRepository<Agence, Long> {
 
+    /** Q4 : agences situées dans une ville donnée. */
     List<Agence> findByVilleIgnoreCase(String ville);
 }

@@ -34,7 +34,7 @@ public class Employe {
     private RoleEmploye role;
 
     /** * Employe -> 1 Agence */
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "id_agence", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "id_agence")
     private Agence agence;
 }

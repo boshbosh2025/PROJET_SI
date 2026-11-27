@@ -55,9 +55,32 @@ public class EmployeServiceImpl implements EmployeService {
         employeRepository.delete(findById(id));
     }
 
+    @Override
+    public Employe desaffecterEmploye(Long idEmploye) {
+        Employe employe = findById(idEmploye);
+        if (employe.getAgence() == null) {
+            throw new IllegalStateException("L'employé " + idEmploye + " n'est affecté à aucune agence");
+        }
+        employe.setAgence(null);
+        return employeRepository.save(employe);
+    }
+
+    @Override
+    public Employe affecterEmploye(Long idEmploye, Long idAgence) {
+        Employe employe = findById(idEmploye);
+        if (employe.getAgence() != null) {
+            throw new IllegalStateException("Déjà affecté : il faut d'abord le désaffecter");
+        }
+        Agence agence = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence));
+        employe.setAgence(agence);
+        return employeRepository.save(employe);
+    }
+
+    /** L'agence est facultative : un employé peut être créé sans agence. */
     private Agence resolveAgence(Agence agence) {
         if (agence == null || agence.getIdAgence() == null) {
-            throw new IllegalArgumentException("L'agence est obligatoire (agence.idAgence)");
+            return null;
         }
         return agenceRepository.findById(agence.getIdAgence())
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", agence.getIdAgence()));

@@ -25,7 +25,7 @@ CREATE TABLE employe (
     nom        VARCHAR(50) NOT NULL,
     prenom     VARCHAR(50) NOT NULL,
     role       VARCHAR(20) NOT NULL,               -- AGENT | MANAGER
-    id_agence  BIGINT      NOT NULL,
+    id_agence  BIGINT      NULL,                   -- NULL = employe desaffecte (mutation)
     PRIMARY KEY (id_employe),
     CONSTRAINT fk_employe_agence FOREIGN KEY (id_agence) REFERENCES agence (id_agence)
 ) ENGINE=InnoDB;
@@ -38,7 +38,7 @@ CREATE TABLE vehicule (
     categorie        VARCHAR(20)   NOT NULL,       -- CITADINE | BERLINE | SUV | UTILITAIRE
     tarif_journalier DECIMAL(10,2) NOT NULL,
     statut           VARCHAR(20)   NOT NULL,       -- DISPONIBLE | LOUE | MAINTENANCE
-    id_agence        BIGINT        NOT NULL,
+    id_agence        BIGINT        NULL,           -- NULL = vehicule pas encore rattache
     PRIMARY KEY (id_vehicule),
     UNIQUE KEY uk_vehicule_immat (immatriculation),
     CONSTRAINT fk_vehicule_agence FOREIGN KEY (id_agence) REFERENCES agence (id_agence)

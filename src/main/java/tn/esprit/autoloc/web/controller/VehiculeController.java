@@ -68,4 +68,15 @@ public class VehiculeController {
     public void delete(@PathVariable Long id) {
         vehiculeService.delete(id);
     }
+
+    // ---------- Affectation à une agence (@ManyToOne Vehicule -> Agence) ----------
+
+    @Operation(summary = "Rattacher un véhicule à une agence",
+            description = "Ex. : un véhicule neuf qui arrive et est rattaché à l'agence de Sfax.")
+    @ApiResponse(responseCode = "200", description = "Véhicule rattaché à l'agence")
+    @ApiResponse(responseCode = "404", description = "Véhicule ou agence introuvable", content = @Content)
+    @PutMapping("/{idVehicule}/agence/{idAgence}")
+    public Vehicule affecterVehicule(@PathVariable Long idVehicule, @PathVariable Long idAgence) {
+        return vehiculeService.affecterVehicule(idVehicule, idAgence);
+    }
 }

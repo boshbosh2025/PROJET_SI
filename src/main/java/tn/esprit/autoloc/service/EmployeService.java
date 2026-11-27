@@ -15,4 +15,10 @@ public interface EmployeService {
     Employe update(Long id, Employe employe);
 
     void delete(Long id);
+    /**mutation d'un employé*/
+    /** Retire l'employé de son agence (étape obligatoire avant une mutation). */
+    Employe desaffecterEmploye(Long idEmploye);
+
+    /** Affecte un employé libre à une agence. */
+    Employe affecterEmploye(Long idEmploye, Long idAgence);
 }

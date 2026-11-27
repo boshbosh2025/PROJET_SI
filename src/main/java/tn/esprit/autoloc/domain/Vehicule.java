@@ -56,8 +56,8 @@ public class Vehicule {
     private StatutVehicule statut;
 
     /** * Vehicule -> 1 Agence */
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "id_agence", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "id_agence")
     private Agence agence;
 
     /** * Vehicule <-> * Equipement (côté propriétaire : table de jointure vehicule_equipement) */

@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.DuplicateResourceException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -13,6 +15,7 @@ import tn.esprit.autoloc.repository.EquipementRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.service.VehiculeService;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -75,9 +78,90 @@ public class VehiculeServiceImpl implements VehiculeService {
         vehiculeRepository.delete(findById(id));
     }
 
+    // ---------- Recherches (Atelier Keywords) ----------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findByMarque(String marque) {
+        return vehiculeRepository.findByMarque(marque);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findByCategorie(CategorieVehicule categorie) {
+        return vehiculeRepository.findByCategorie(categorie);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findDisponibles() {
+        return vehiculeRepository.findByStatut(StatutVehicule.DISPONIBLE);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findByMarqueContaining(String texte) {
+        return vehiculeRepository.findByMarqueContainingIgnoreCase(texte);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findByTarifSuperieurA(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThan(tarif);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> findDisponiblesByMarque(String marque) {
+        return vehiculeRepository.findByMarqueAndStatut(marque, StatutVehicule.DISPONIBLE);
+    }
+
+    // ---------- Affectations ----------
+
+    @Override
+    public Vehicule affecterVehicule(Long idVehicule, Long idAgence) {
+        Vehicule vehicule = findById(idVehicule);
+        Agence agence = agenceRepository.findById(idAgence)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence));
+        vehicule.setAgence(agence);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule affecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findById(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Équipement", idEquipement));
+        boolean dejaInstalle = vehicule.getEquipements().stream()
+                .anyMatch(e -> e.getIdEquipement().equals(idEquipement));
+        if (dejaInstalle) {
+            throw new IllegalStateException("L'équipement " + idEquipement
+                    + " est déjà installé sur le véhicule " + idVehicule);
+        }
+        vehicule.getEquipements().add(equipement);
+        return vehiculeRepository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule desaffecterEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findById(idVehicule);
+        equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Équipement", idEquipement));
+        boolean retire = vehicule.getEquipements()
+                .removeIf(e -> e.getIdEquipement().equals(idEquipement));
+        if (!retire) {
+            throw new IllegalStateException("L'équipement " + idEquipement
+                    + " n'est pas installé sur le véhicule " + idVehicule);
+        }
+        return vehiculeRepository.save(vehicule);
+    }
+
+    // ---------- Méthodes privées ----------
+
+    /** L'agence est facultative : un véhicule neuf peut être créé sans agence. */
     private Agence resolveAgence(Agence agence) {
         if (agence == null || agence.getIdAgence() == null) {
-            throw new IllegalArgumentException("L'agence est obligatoire (agence.idAgence)");
+            return null;
         }
         return agenceRepository.findById(agence.getIdAgence())
                 .orElseThrow(() -> new ResourceNotFoundException("Agence", agence.getIdAgence()));

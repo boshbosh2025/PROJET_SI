@@ -18,6 +18,12 @@ public class AgenceServiceImpl implements AgenceService {
     private final AgenceRepository agenceRepository;
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Agence> findByVille(String ville) {
+        return agenceRepository.findByVilleIgnoreCase(ville);
+    }
+
+    @Override
     public Agence create(Agence agence) {
         agence.setIdAgence(null);
         return agenceRepository.save(agence);

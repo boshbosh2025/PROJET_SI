@@ -13,6 +13,7 @@ import tn.esprit.autoloc.repository.ReservationRepository;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 import tn.esprit.autoloc.service.ReservationService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -23,6 +24,12 @@ public class ReservationServiceImpl implements ReservationService {
     private final ReservationRepository reservationRepository;
     private final ClientRepository clientRepository;
     private final VehiculeRepository vehiculeRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Reservation> findByDateDebutApres(LocalDate date) {
+        return reservationRepository.findByDateDebutAfter(date);
+    }
 
     @Override
     public Reservation create(Reservation reservation) {

@@ -6,6 +6,9 @@ import java.util.List;
 
 public interface AgenceService {
 
+    /** Q4 : agences situées dans une ville donnée. */
+    List<Agence> findByVille(String ville);
+
     Agence create(Agence agence);
 
     List<Agence> findAll();
